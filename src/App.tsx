@@ -76,53 +76,59 @@ export const App: React.FC = () => {
     { time: '14:40', cpu: 25.2, memory: 48.9, diskIO: 15.1, networkRx: 4.9, networkTx: 8.9, latencyMs: 14 },
   ]);
 
-  // Live simulation tick every 3 seconds
+  // Fetch live metrics every 3 seconds
   useEffect(() => {
-    const interval = setInterval(() => {
-      const d = new Date();
-      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-      setMetrics((prev) => {
-        const last = prev[prev.length - 1];
-        const nextCpu = Math.min(95, Math.max(12, last.cpu + (Math.random() * 8 - 4)));
-        const nextMem = Math.min(85, Math.max(35, last.memory + (Math.random() * 2 - 1)));
-        const nextDisk = Math.min(60, Math.max(4, last.diskIO + (Math.random() * 6 - 3)));
-        const nextRx = Math.min(25, Math.max(1, last.networkRx + (Math.random() * 2 - 1)));
-        const nextTx = Math.min(40, Math.max(2, last.networkTx + (Math.random() * 3 - 1.5)));
-        const nextLat = Math.min(45, Math.max(8, Math.round(last.latencyMs + (Math.random() * 4 - 2))));
+    const fetchMetrics = async () => {
+      try {
+        const res = await fetch('/api/metrics');
+        if (!res.ok) return;
+        
+        const data = await res.json();
+        const d = new Date();
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
         const newPoint: SystemMetricPoint = {
           time: timeStr,
-          cpu: Number(nextCpu.toFixed(1)),
-          memory: Number(nextMem.toFixed(1)),
-          diskIO: Number(nextDisk.toFixed(1)),
-          networkRx: Number(nextRx.toFixed(1)),
-          networkTx: Number(nextTx.toFixed(1)),
-          latencyMs: nextLat
+          cpu: data.cpu,
+          memory: data.memory,
+          diskIO: data.diskIO,
+          networkRx: data.networkRx,
+          networkTx: data.networkTx,
+          latencyMs: data.latencyMs
         };
 
-        return [...prev.slice(-15), newPoint];
-      });
-    }, 3000);
+        setMetrics((prev) => [...prev.slice(-15), newPoint]);
+      } catch (err) {
+        console.error('Failed to fetch metrics:', err);
+      }
+    };
+
+    fetchMetrics(); // Initial fetch
+    const interval = setInterval(fetchMetrics, 3000);
 
     return () => clearInterval(interval);
   }, []);
 
-  const handleRefresh = () => {
-    const d = new Date();
-    const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setMetrics(prev => {
-      const last = prev[prev.length - 1];
-      return [...prev.slice(-15), {
+  const handleRefresh = async () => {
+    try {
+      const res = await fetch('/api/metrics');
+      if (!res.ok) return;
+      const data = await res.json();
+      const d = new Date();
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      
+      setMetrics(prev => [...prev.slice(-15), {
         time: timeStr,
-        cpu: Number((Math.min(95, Math.max(12, last.cpu + (Math.random() * 8 - 4)))).toFixed(1)),
-        memory: Number((Math.min(85, Math.max(35, last.memory + (Math.random() * 2 - 1)))).toFixed(1)),
-        diskIO: Number((Math.min(60, Math.max(4, last.diskIO + (Math.random() * 6 - 3)))).toFixed(1)),
-        networkRx: Number((Math.min(25, Math.max(1, last.networkRx + (Math.random() * 2 - 1)))).toFixed(1)),
-        networkTx: Number((Math.min(40, Math.max(2, last.networkTx + (Math.random() * 3 - 1.5)))).toFixed(1)),
-        latencyMs: Math.min(45, Math.max(8, Math.round(last.latencyMs + (Math.random() * 4 - 2))))
-      }];
-    });
+        cpu: data.cpu,
+        memory: data.memory,
+        diskIO: data.diskIO,
+        networkRx: data.networkRx,
+        networkTx: data.networkTx,
+        latencyMs: data.latencyMs
+      }]);
+    } catch (err) {
+      console.error('Failed to refresh metrics:', err);
+    }
   };
 
   return (
