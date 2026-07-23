@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { SERVICE_CONFIGS } from '../config/services';
+import { TOOLTIP_STYLE_DARK } from '../utils/chartTheme';
 import type { PrometheusTarget } from '../types/monitoring';
 import { 
   BarChart3, 
@@ -51,40 +53,40 @@ export const PrometheusTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="flex flex-col gap-3 lg:gap-4">
       
-      {/* Top Prometheus Banner */}
-      <div className="glass-card p-6 md:p-8 border border-amber-100 bg-gradient-to-r from-amber-50/40 via-white to-orange-50/30">
+      {/* Prometheus Tab Banner */}
+      <div className="sys-card-outer border border-amber-100 bg-gradient-to-r from-amber-50/40 via-white to-orange-50/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="badge-prometheus font-bold text-xs px-3 py-1 rounded-lg">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="badge-prometheus">
                 Prometheus v2.48.0
               </span>
               <span className="text-xs text-slate-500 font-mono">Port :9090</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
               <BarChart3 className="w-7 h-7 text-amber-500" />
               PromQL Time-Series Query Engine
             </h2>
-            <p className="text-sm text-slate-500 mt-1">Query dimensional metrics, evaluate alert rules, and inspect targets</p>
+            <p className="text-sm text-slate-500">Query dimensional metrics, evaluate alert rules, and inspect targets</p>
           </div>
 
           <a 
-            href="http://localhost:9090" 
+            href={SERVICE_CONFIGS.prometheus.url} 
             target="_blank" 
             rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md shadow-amber-500/20 transition-all self-start md:self-auto"
+            className="sys-badge-status bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md shadow-amber-500/20 transition-all self-start md:self-auto"
           >
             <span>Open Prometheus Web Console</span>
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
-      {/* PromQL Console */}
-      <div className="glass-card p-6 md:p-8">
-        <div className="flex items-center justify-between mb-4">
+      {/* PromQL Query Input Card */}
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
             <Terminal className="w-4 h-4 text-amber-500" />
             PromQL Expression Input
@@ -92,28 +94,28 @@ export const PrometheusTab: React.FC = () => {
           <span className="text-xs font-mono text-slate-400">Step: 15s</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 mb-5">
+        <div className="flex flex-col sm:flex-row gap-4 items-stretch">
           <div className="relative flex-1">
             <input
               type="text"
               value={promql}
               onChange={(e) => setPromql(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-inner"
+              className="sys-input-dark w-full font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-inner"
               placeholder="e.g. rate(http_requests_total[5m])"
             />
           </div>
           <button
             onClick={handleRunQuery}
             disabled={isRunning}
-            className="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition-all"
+            className="sys-badge-status bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition-all"
           >
-            {isRunning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
+            {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             Execute Query
           </button>
         </div>
 
         {/* Quick Query Selector Chips */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5">
           <span className="text-xs text-slate-400 font-semibold whitespace-nowrap">Examples:</span>
           {sampleQueries.map((q, idx) => (
             <button
@@ -122,7 +124,7 @@ export const PrometheusTab: React.FC = () => {
                 setPromql(q.query);
                 setActiveQueryTitle(q.name);
               }}
-              className="px-3.5 py-1.5 rounded-xl text-xs bg-slate-100/80 hover:bg-amber-50 hover:text-amber-800 border border-slate-200/80 text-slate-700 font-mono font-medium transition-all whitespace-nowrap"
+              className="sys-btn-secondary bg-slate-100/80 hover:bg-amber-50 hover:text-amber-800 border border-slate-200/80 text-slate-700 font-mono font-medium"
             >
               {q.name}
             </button>
@@ -131,16 +133,16 @@ export const PrometheusTab: React.FC = () => {
       </div>
 
       {/* Query Result Visualization */}
-      <div className="glass-card p-6 md:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-          <div>
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col gap-1">
             <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
               QueryResult Graph: {activeQueryTitle}
             </h3>
-            <p className="text-xs font-mono text-slate-400 mt-1">{promql}</p>
+            <p className="text-xs font-mono text-slate-400">{promql}</p>
           </div>
-          <span className="text-xs font-mono px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto font-bold">
+          <span className="sys-badge-operational text-emerald-700 bg-emerald-50 border border-emerald-200 self-start sm:self-auto flex items-center gap-1.5 font-bold">
             Status: 200 OK (7 samples)
           </span>
         </div>
@@ -151,16 +153,7 @@ export const PrometheusTab: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
               <XAxis dataKey="time" stroke="#94A3B8" fontSize={11} tickLine={false} />
               <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'rgba(15, 23, 42, 0.95)', 
-                  color: '#F8FAFC',
-                  borderRadius: '16px',
-                  borderColor: '#334155',
-                  fontSize: '12px',
-                  padding: '12px 16px'
-                }} 
-              />
+              <Tooltip contentStyle={TOOLTIP_STYLE_DARK} />
               <Line type="monotone" dataKey="val1" name="Target: Node-01" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 4 }} />
               <Line type="monotone" dataKey="val2" name="Target: Node-02" stroke="#6366F1" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
             </LineChart>
@@ -169,19 +162,19 @@ export const PrometheusTab: React.FC = () => {
       </div>
 
       {/* Scrape Targets Section */}
-      <div className="glass-card p-6 md:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
+            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
               <Layers className="w-5 h-5" />
             </div>
-            <div>
+            <div className="flex flex-col gap-2">
               <h3 className="text-lg font-bold text-slate-800">Scrape Targets ({targets.length})</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Configured Prometheus scraping jobs and endpoint health</p>
+              <p className="text-xs text-slate-500">Configured Prometheus scraping jobs and endpoint health</p>
             </div>
           </div>
 
-          <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
+          <span className="sys-badge-operational text-emerald-700 bg-emerald-50 border border-emerald-200 self-start sm:self-auto">
             100% Target Availability
           </span>
         </div>
@@ -189,31 +182,31 @@ export const PrometheusTab: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200/70 text-slate-400 font-bold uppercase tracking-wider">
-                <th className="py-3 px-4">State</th>
-                <th className="py-3 px-4">Job Name</th>
-                <th className="py-3 px-4">Endpoint Instance</th>
-                <th className="py-3 px-4">Last Scrape</th>
-                <th className="py-3 px-4">Scrape Duration</th>
-                <th className="py-3 px-4">Labels</th>
+              <tr>
+                <th className="sys-table-header rounded-l-xl">State</th>
+                <th className="sys-table-header">Job Name</th>
+                <th className="sys-table-header">Endpoint Instance</th>
+                <th className="sys-table-header">Last Scrape</th>
+                <th className="sys-table-header">Scrape Duration</th>
+                <th className="sys-table-header rounded-r-xl">Labels</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono">
               {targets.map((tgt, i) => (
                 <tr key={i} className="hover:bg-slate-50/80 transition-all">
-                  <td className="py-3.5 px-4">
+                  <td className="sys-table-cell">
                     <span className="flex items-center gap-1.5 text-emerald-600 font-bold">
-                      <CheckCircle2 className="w-4 h-4" /> UP
+                      <CheckCircle2 className="w-3.5 h-3.5" /> UP
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-bold text-slate-800">{tgt.job}</td>
-                  <td className="py-3.5 px-4 text-slate-600">{tgt.instance}</td>
-                  <td className="py-3.5 px-4 text-slate-500">{tgt.lastScrape}</td>
-                  <td className="py-3.5 px-4 text-slate-700">{tgt.scrapeDurationMs} ms</td>
-                  <td className="py-3.5 px-4">
+                  <td className="sys-table-cell font-bold text-slate-800">{tgt.job}</td>
+                  <td className="sys-table-cell text-slate-600">{tgt.instance}</td>
+                  <td className="sys-table-cell text-slate-500">{tgt.lastScrape}</td>
+                  <td className="sys-table-cell text-slate-700">{tgt.scrapeDurationMs} ms</td>
+                  <td className="sys-table-cell">
                     <div className="flex flex-wrap gap-1.5">
                       {Object.entries(tgt.labels).map(([k, v], idx) => (
-                        <span key={idx} className="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-md text-[10px] font-medium">
+                        <span key={idx} className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-medium border border-slate-200/40">
                           {k}="{v}"
                         </span>
                       ))}

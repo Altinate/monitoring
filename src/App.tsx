@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { TabType, ServiceStatus, SystemMetricPoint } from './types/monitoring';
-import { getServiceUrl } from './utils/urlHelper';
+import { SERVICE_CONFIGS } from './config/services';
 import { Header } from './components/Header';
 import { OverviewTab } from './components/OverviewTab';
 import { PrometheusTab } from './components/PrometheusTab';
@@ -19,10 +19,10 @@ export const App: React.FC = () => {
       name: 'Prometheus',
       badgeText: 'Metrics DB',
       badgeClass: 'badge-prometheus',
-      port: 9090,
-      url: getServiceUrl('prometheus', 9090),
+      port: SERVICE_CONFIGS.prometheus.port,
+      url: SERVICE_CONFIGS.prometheus.url,
       status: 'online',
-      version: 'v2.48.0',
+      version: SERVICE_CONFIGS.prometheus.version,
       uptime: '14 days 6 hours',
       description: 'Time-series database engine collecting container and host metrics',
       metricsCount: 1420
@@ -32,10 +32,10 @@ export const App: React.FC = () => {
       name: 'Grafana',
       badgeText: 'Visualization',
       badgeClass: 'badge-grafana',
-      port: 3005,
-      url: getServiceUrl('grafana', 3005),
+      port: SERVICE_CONFIGS.grafana.port,
+      url: SERVICE_CONFIGS.grafana.url,
       status: 'online',
-      version: 'v10.2.2',
+      version: SERVICE_CONFIGS.grafana.version,
       uptime: '14 days 6 hours',
       description: 'Analytical dashboards hub with auto-provisioned datasources'
     },
@@ -44,10 +44,10 @@ export const App: React.FC = () => {
       name: 'Loki',
       badgeText: 'Log Aggregator',
       badgeClass: 'badge-loki',
-      port: 3100,
-      url: getServiceUrl('loki', 3100),
+      port: SERVICE_CONFIGS.loki.port,
+      url: SERVICE_CONFIGS.loki.url,
       status: 'online',
-      version: 'v2.9.2',
+      version: SERVICE_CONFIGS.loki.version,
       uptime: '14 days 6 hours',
       description: 'Log aggregation indexing system powered by Promtail log collector'
     },
@@ -56,10 +56,10 @@ export const App: React.FC = () => {
       name: 'Uptime Kuma',
       badgeText: 'Status Page',
       badgeClass: 'badge-kuma',
-      port: 3001,
-      url: getServiceUrl('kuma', 3001),
+      port: SERVICE_CONFIGS.kuma.port,
+      url: SERVICE_CONFIGS.kuma.url,
       status: 'online',
-      version: 'v1.23.11',
+      version: SERVICE_CONFIGS.kuma.version,
       uptime: '14 days 6 hours',
       description: 'Synthetic endpoint ping checker, latency metrics & status pages'
     }
@@ -111,15 +111,18 @@ export const App: React.FC = () => {
   const handleRefresh = () => {
     const d = new Date();
     const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setMetrics(prev => [...prev.slice(-15), {
-      time: timeStr,
-      cpu: Math.round(18 + Math.random() * 10),
-      memory: 48.5,
-      diskIO: 11.2,
-      networkRx: 4.5,
-      networkTx: 8.1,
-      latencyMs: 12
-    }]);
+    setMetrics(prev => {
+      const last = prev[prev.length - 1];
+      return [...prev.slice(-15), {
+        time: timeStr,
+        cpu: Number((Math.min(95, Math.max(12, last.cpu + (Math.random() * 8 - 4)))).toFixed(1)),
+        memory: Number((Math.min(85, Math.max(35, last.memory + (Math.random() * 2 - 1)))).toFixed(1)),
+        diskIO: Number((Math.min(60, Math.max(4, last.diskIO + (Math.random() * 6 - 3)))).toFixed(1)),
+        networkRx: Number((Math.min(25, Math.max(1, last.networkRx + (Math.random() * 2 - 1)))).toFixed(1)),
+        networkTx: Number((Math.min(40, Math.max(2, last.networkTx + (Math.random() * 3 - 1.5)))).toFixed(1)),
+        latencyMs: Math.min(45, Math.max(8, Math.round(last.latencyMs + (Math.random() * 4 - 2))))
+      }];
+    });
   };
 
   return (
@@ -134,7 +137,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-16 py-10 lg:py-16">
+      <main className="dashboard-main flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-10 lg:pb-16">
         {activeTab === 'overview' && (
           <OverviewTab
             metrics={metrics}
@@ -155,9 +158,9 @@ export const App: React.FC = () => {
       </main>
 
       {/* Luxury Footer */}
-      <footer className="mt-auto border-t border-slate-200/60 bg-white/80 backdrop-blur-md py-8 px-6 sm:px-12 text-center text-xs text-slate-500">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
+      <footer className="mt-auto border-t border-slate-200/60 bg-white/80 backdrop-blur-md py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+        <div className="content-shell flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-6">
             <Sparkles className="w-5 h-5 text-purple-500 shrink-0" />
             <span className="font-extrabold text-slate-800 text-sm">AURA Monitoring Server</span>
             <span className="hidden sm:inline text-slate-400 font-medium">• Prometheus + Grafana + Loki + Uptime Kuma Stack</span>
@@ -165,8 +168,8 @@ export const App: React.FC = () => {
 
           <div className="flex items-center gap-6 text-slate-400 font-mono text-xs">
             <span>Ports: 9090 • 3005 • 3100 • 3001</span>
-            <span className="text-emerald-600 font-bold flex items-center gap-2 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200/70">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-emerald"></span>
+            <span className="sys-badge-operational text-emerald-600 font-bold bg-emerald-50 border border-emerald-200/70">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 pulse-emerald"></span>
               All Services Operational
             </span>
           </div>

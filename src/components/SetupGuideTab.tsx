@@ -54,43 +54,45 @@ export const SetupGuideTab: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="flex flex-col gap-3 lg:gap-4">
       
       {/* Setup Guide Banner */}
-      <div className="glass-card p-6 md:p-8 border border-indigo-100 bg-gradient-to-r from-indigo-50/40 via-white to-purple-50/30">
+      <div className="sys-card-outer border border-indigo-100 bg-gradient-to-r from-indigo-50/40 via-white to-purple-50/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1 rounded-lg border border-indigo-200">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="sys-badge-status bg-indigo-100 text-indigo-700 border border-indigo-200">
                 Docker Compose Stack
               </span>
               <span className="text-xs text-slate-500 font-mono">v3.8 Production Ready</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-6">
               <BookOpen className="w-7 h-7 text-indigo-600" />
               Infrastructure Deployment &amp; Architecture Guide
             </h2>
-            <p className="text-sm text-slate-500 mt-1">One-command orchestration for Grafana, Prometheus, Loki &amp; Uptime Kuma</p>
+            <p className="text-sm text-slate-500">One-command orchestration for Grafana, Prometheus, Loki &amp; Uptime Kuma</p>
           </div>
         </div>
       </div>
 
       {/* Quick Command Execution Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {commands.map((c) => (
-          <div key={c.id} className="glass-card p-6 flex flex-col justify-between">
-            <div>
-              <h4 className="text-base font-bold text-slate-800 mb-1.5">{c.title}</h4>
-              <p className="text-xs text-slate-500 mb-4">{c.desc}</p>
+          <div key={c.id} className="sys-card-outer flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <h4 className="text-base font-bold text-slate-800">{c.title}</h4>
+                <p className="text-xs text-slate-500">{c.desc}</p>
+              </div>
 
-              <div className="p-4 rounded-2xl bg-slate-900 text-purple-300 font-mono text-xs flex items-center justify-between border border-slate-800 shadow-inner">
+              <div className="sys-terminal-block">
                 <span>{c.command}</span>
                 <button
                   onClick={() => copyToClipboard(c.command, c.id)}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all"
+                  className="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center justify-center"
                   title="Copy command"
                 >
-                  {copiedCmd === c.id ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  {copiedCmd === c.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
@@ -99,36 +101,36 @@ export const SetupGuideTab: React.FC = () => {
       </div>
 
       {/* Port Reference Table */}
-      <div className="glass-card p-6 md:p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <Server className="w-6 h-6 text-purple-600" />
-          <div>
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <Server className="w-5 h-5 text-purple-600" />
+          <div className="flex flex-col gap-1.5">
             <h3 className="text-lg font-bold text-slate-800">Network Ports Mapping Reference</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Container exposing ports bound to host localhost</p>
+            <p className="text-xs text-slate-500">Container exposing ports bound to host localhost</p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200/70 text-slate-400 font-bold uppercase tracking-wider">
-                <th className="py-3 px-4">Service</th>
-                <th className="py-3 px-4">Port</th>
-                <th className="py-3 px-4">Direct URL</th>
-                <th className="py-3 px-4">Note / Role</th>
+              <tr>
+                <th className="sys-table-header rounded-l-xl">Service</th>
+                <th className="sys-table-header">Port</th>
+                <th className="sys-table-header">Direct URL</th>
+                <th className="sys-table-header rounded-r-xl">Note / Role</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono">
               {portMappings.map((p, i) => (
                 <tr key={i} className="hover:bg-slate-50 transition-all">
-                  <td className="py-3.5 px-4 font-bold font-sans text-slate-800">{p.name}</td>
-                  <td className="py-3.5 px-4 text-purple-700 font-bold">:{p.port}</td>
-                  <td className="py-3.5 px-4">
+                  <td className="sys-table-cell font-bold font-sans text-slate-800">{p.name}</td>
+                  <td className="sys-table-cell text-purple-700 font-bold">:{p.port}</td>
+                  <td className="sys-table-cell">
                     <a href={p.url} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
                       {p.url}
                     </a>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-500">{p.badge}</td>
+                  <td className="sys-table-cell text-slate-500">{p.badge}</td>
                 </tr>
               ))}
             </tbody>
@@ -136,14 +138,14 @@ export const SetupGuideTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Repository Folder Layout */}
-      <div className="glass-card p-6">
-        <div className="flex items-center gap-2 mb-4">
+      {/* Localhost Port Mapping Directory */}
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex items-center gap-2">
           <FileCode className="w-5 h-5 text-indigo-600" />
           <h3 className="text-base font-bold text-slate-800">Directory Configuration Structure</h3>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-950 text-slate-300 font-mono text-xs leading-relaxed overflow-x-auto">
+        <div className="sys-terminal-block text-slate-300 font-mono text-xs leading-relaxed overflow-x-auto p-5">
           <pre>{`monitoring/
 ├── docker-compose.yml              # Complete 7-container stack orchestration
 ├── prometheus/

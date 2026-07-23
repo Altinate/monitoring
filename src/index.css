@@ -4,20 +4,17 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Pastel Luxury Theme Palette - Airy & Spacious */
+  /* Pastel Luxury Theme Palette */
   --bg-primary: #F8F9FD;
   --bg-secondary: #FFFFFF;
   --bg-tertiary: #F1F4F9;
-  
+
   --pastel-purple: #8B5CF6;
   --pastel-purple-light: #F3E8FF;
-
   --pastel-rose: #F43F5E;
   --pastel-rose-light: #FFE4E6;
-
   --pastel-emerald: #10B981;
   --pastel-emerald-light: #D1FAE5;
-
   --pastel-amber: #F59E0B;
   --pastel-amber-light: #FEF3C7;
 
@@ -27,7 +24,6 @@
 
   --border-light: rgba(226, 232, 240, 0.8);
   --border-glass: rgba(255, 255, 255, 0.85);
-  --glass-shadow: 0 25px 50px -12px rgba(148, 163, 184, 0.09), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
 }
 
 * {
@@ -41,9 +37,9 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-main);
   min-height: 100vh;
-  line-height: 1.7;
+  line-height: 1.55;
   overflow-x: hidden;
-  background-image: 
+  background-image:
     radial-gradient(circle at 15% 12%, rgba(243, 232, 255, 0.7) 0%, transparent 45%),
     radial-gradient(circle at 85% 10%, rgba(209, 250, 229, 0.6) 0%, transparent 40%),
     radial-gradient(circle at 50% 90%, rgba(254, 243, 199, 0.4) 0%, transparent 50%),
@@ -52,24 +48,243 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Linear / Vercel Glassmorphism Cards with Generous Spacing */
+/* Global resets and base interactive element styles */
+button, input, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── Layout shells ─────────────────────────────────────────────────── */
+.content-shell,
+.dashboard-main > * {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.dashboard-main {
+  min-width: 0;
+  margin-top: 0.625rem !important;
+  margin-bottom: 1.25rem !important;
+}
+
+/* ─── Glass Cards ───────────────────────────────────────────────────── */
+/* ─── Glass Cards & Systematic Padding Tokens ──────────────────────── */
+.sys-card-outer {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px -12px rgba(71, 85, 105, 0.2), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+  .sys-card-outer {
+    padding: 1rem 1.25rem;
+  }
+}
+
+/* System Spec Box Token (Port, Version, Uptime) */
+.sys-spec-box {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background-color: rgba(248, 250, 252, 0.9);
+  border: 1px solid rgba(241, 245, 249, 0.8);
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+}
+
+/* System Operational Badge Token */
+.sys-badge-operational {
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+}
+
+/* Terminal Code Box Token */
+.sys-terminal-block {
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  background-color: #0f172a;
+  color: #c084fc;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #1e293b;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* System Table Styling Tokens */
+.sys-table-header {
+  padding: 0.5rem 0.875rem !important;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  background-color: rgba(248, 250, 252, 0.8);
+}
+
+.sys-table-cell {
+  padding: 0.5rem 0.875rem !important;
+  font-size: 0.75rem;
+  color: #334155;
+  vertical-align: middle;
+}
+
 .glass-card {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 28px;
-  box-shadow: 0 15px 35px -10px rgba(148, 163, 184, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px -12px rgba(71, 85, 105, 0.2), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.875rem;
 }
 
-.glass-card:hover {
-  transform: translateY(-3px);
+/* Secondary Action Buttons (e.g. Filters, Selector chips) */
+.sys-btn-secondary {
+  padding: 0.3rem 0.75rem !important;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.2s ease-in-out;
+}
+
+/* System Input Fields */
+.sys-input-field {
+  padding: 0.375rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background-color: rgba(248, 250, 252, 0.8);
+  transition: all 0.2s ease-in-out;
+}
+
+.sys-input-dark {
+  padding: 0.5rem 0.875rem !important;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  border: 1px solid rgb(51, 65, 85);
+  background-color: rgb(15, 23, 42) !important;
+  color: rgb(245, 158, 11) !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* System Navigation Tabs (Header Top Menu) */
+.sys-nav-tab {
+  padding: 0.375rem 0.75rem !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.2s ease-in-out;
+}
+
+/* System Header Badge Status */
+.sys-badge-status {
+  padding: 0.3rem 0.75rem !important;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* System Incident Feed Entry Row */
+.sys-feed-row {
+  padding: 0.5rem 0.875rem !important;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s ease-in-out;
+}
+
+/* System Dashboard Switcher Selection Cards */
+.sys-switcher-card {
+  padding: 0.625rem 0.875rem !important;
+  border-radius: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Hover lift only on explicitly interactive cards (e.g. service card buttons) */
+.glass-card.interactive:hover {
+  transform: translateY(-2px);
   border-color: rgba(199, 210, 254, 0.9);
   box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.14), 0 0 0 1px rgba(139, 92, 246, 0.06);
 }
 
-/* Service Badges */
+.glass-card > * {
+  min-width: 0;
+}
+
+/* Typography inside cards */
+.glass-card :is(h2, h3, h4) {
+  line-height: 1.2;
+}
+.glass-card :is(h2, h3, h4) + p {
+  margin-top: 0.375rem;
+}
+.glass-card p {
+  line-height: 1.6;
+}
+
+/* Tables — plain collapse; divide-y on tbody handles visual row separation */
+.glass-card table {
+  border-collapse: collapse;
+}
+
+@media (max-width: 640px) {
+  body {
+    line-height: 1.5;
+  }
+  .glass-card {
+    border-radius: 12px;
+    padding: 0.75rem;
+  }
+}
+
+/* ─── Service Badge Classes ─────────────────────────────────────────── */
+/* Single source of truth for colour + spacing.                          */
+/* Do NOT add extra padding/py to elements that already use badge-* classes. */
+
+/* Shared layout & typography applied to ALL badge-* variants at once */
+[class*='badge-'] {
+  padding: 0.2rem 0.625rem;
+  border-radius: 0.3rem;
+  font-weight: 700;
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
 .badge-prometheus {
   background: #FFF0EB;
   color: #EA580C;
@@ -94,43 +309,24 @@ body {
   border: 1px solid #A7F3D0;
 }
 
-/* Pulsing Status Dot */
+/* ─── Pulsing Status Dot ────────────────────────────────────────────── */
 .pulse-emerald {
   box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
   animation: pulse-green 2.5s infinite;
 }
 
 @keyframes pulse-green {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
+  0%   { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0.4); }
+  70%  { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);   }
+  100% { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0);    }
 }
 
+/* ─── Misc ──────────────────────────────────────────────────────────── */
 .mono {
   font-family: var(--font-mono);
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(241, 245, 249, 0.4);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(203, 213, 225, 0.7);
-  border-radius: 6px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.9);
-}
+::-webkit-scrollbar        { width: 8px; height: 8px; }
+::-webkit-scrollbar-track  { background: rgba(241, 245, 249, 0.4); }
+::-webkit-scrollbar-thumb  { background: rgba(203, 213, 225, 0.7); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.9); }

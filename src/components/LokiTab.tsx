@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { SERVICE_CONFIGS } from '../config/services';
 import type { LogEntry } from '../types/monitoring';
 import { 
   Terminal, 
@@ -16,7 +17,7 @@ export const LokiTab: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const logContainerRef = useRef<HTMLDivElement>(null);
 
-  const initialLogs: LogEntry[] = [
+  const initialLogs = useMemo((): LogEntry[] => [
     {
       id: '1',
       timestamp: new Date(Date.now() - 10000).toISOString(),
@@ -56,12 +57,20 @@ export const LokiTab: React.FC = () => {
       service: 'grafana',
       message: 'Updated dashboard cache for orgId=1 default dashboard',
       labels: { user: 'admin', panel: 'overview' }
+    },
+    {
+      id: '6',
+      timestamp: new Date(Date.now() - 500).toISOString(),
+      level: 'DEBUG',
+      service: 'node-exporter',
+      message: 'Garbage collection finished, reclaimed 14MB',
+      labels: { app: 'node-exporter', env: 'production' }
     }
-  ];
+  ], []);
 
   useEffect(() => {
     setLogs(initialLogs);
-  }, []);
+  }, [initialLogs]);
 
   // Simulate incoming live logs when `isLive` is true
   useEffect(() => {
@@ -82,7 +91,7 @@ export const LokiTab: React.FC = () => {
       const randomMsgObj = messages[Math.floor(Math.random() * messages.length)];
       
       const newEntry: LogEntry = {
-        id: Math.random().toString(36).substr(2, 9),
+        id: crypto.randomUUID(),
         timestamp: new Date().toISOString(),
         level: randomMsgObj.level as any,
         service: randomService,
@@ -127,59 +136,59 @@ export const LokiTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="flex flex-col gap-3 lg:gap-4">
       
       {/* Loki Header */}
-      <div className="glass-card p-6 md:p-8 border border-purple-100 bg-gradient-to-r from-purple-50/40 via-white to-pink-50/30">
+      <div className="sys-card-outer border border-purple-100 bg-gradient-to-r from-purple-50/40 via-white to-pink-50/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="badge-loki font-bold text-xs px-3 py-1 rounded-lg">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="badge-loki">
                 Grafana Loki v2.9.2
               </span>
               <span className="text-xs text-slate-500 font-mono">Port :3100</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-6">
               <Terminal className="w-7 h-7 text-purple-600" />
               Loki Log Aggregation &amp; LogQL Console
             </h2>
-            <p className="text-sm text-slate-500 mt-1">Real-time log streaming collected via Promtail log shipping agent</p>
+            <p className="text-sm text-slate-500">Real-time log streaming collected via Promtail log shipping agent</p>
           </div>
 
           <a 
-            href="http://localhost:3100" 
+            href={SERVICE_CONFIGS.loki.url} 
             target="_blank" 
             rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all self-start md:self-auto"
+            className="sys-badge-status bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all self-start md:self-auto"
           >
             <span>Open Loki Direct API</span>
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
       {/* Log Streaming Controls */}
-      <div className="glass-card p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+      <div className="sys-card-outer flex flex-col md:flex-row items-center justify-between gap-6">
         
         {/* Search Bar */}
-        <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+        <div className="relative w-full md:w-80 flex items-center">
+          <Search className="w-4 h-4 absolute left-4 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter logs by keyword or regex..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            placeholder="Filter logs by keyword..."
+            className="sys-input-field w-full !pl-10 !pr-4 !py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </div>
 
         {/* Level Badges */}
-        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
+        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto">
           {['ALL', 'INFO', 'WARN', 'ERROR', 'DEBUG'].map((lvl) => (
             <button
               key={lvl}
               onClick={() => setFilterLevel(lvl)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`sys-btn-secondary ${
                 filterLevel === lvl
                   ? 'bg-purple-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -194,7 +203,7 @@ export const LokiTab: React.FC = () => {
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
           <button
             onClick={() => setIsLive(!isLive)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+            className={`sys-badge-status text-xs font-bold transition-all ${
               isLive 
                 ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20' 
                 : 'bg-slate-200 text-slate-700'
@@ -206,10 +215,10 @@ export const LokiTab: React.FC = () => {
 
           <button
             onClick={() => setLogs([])}
-            className="p-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 transition-all"
+            className="p-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 transition-all bg-white"
             title="Clear Log Console"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -218,17 +227,17 @@ export const LokiTab: React.FC = () => {
       <div className="rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden">
         
         {/* Terminal Header */}
-        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs">
+        <div className="px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-rose-500"></span>
-              <span className="w-3 h-3 rounded-full bg-amber-500"></span>
-              <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             </div>
-            <span className="font-mono text-slate-400 ml-2">promtail -&gt; loki:3100 stream</span>
+            <span className="font-mono text-slate-400">promtail -&gt; loki:3100 stream</span>
           </div>
 
-          <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px]">
+          <div className="flex items-center gap-6 text-slate-400 font-mono text-[11px]">
             <span>Showing {filteredLogs.length} entries</span>
             {isLive && (
               <span className="flex items-center gap-1 text-emerald-400">
@@ -241,7 +250,7 @@ export const LokiTab: React.FC = () => {
         {/* Logs Scroll Window */}
         <div 
           ref={logContainerRef}
-          className="p-4 h-[420px] overflow-y-auto font-mono text-xs space-y-2 leading-relaxed"
+          className="p-4 h-[380px] overflow-y-auto font-mono text-xs flex flex-col gap-3 leading-relaxed"
         >
           {filteredLogs.length === 0 ? (
             <div className="h-full flex items-center justify-center text-slate-600">
@@ -251,13 +260,13 @@ export const LokiTab: React.FC = () => {
             filteredLogs.map((log) => (
               <div 
                 key={log.id} 
-                className="flex flex-col sm:flex-row sm:items-start gap-2 hover:bg-slate-900/60 p-1.5 rounded transition-colors border-l-2 border-transparent hover:border-purple-500"
+                className="flex flex-col sm:flex-row sm:items-start gap-3 hover:bg-slate-900/60 py-2.5 px-4 rounded-lg transition-colors border-l-2 border-transparent hover:border-purple-500"
               >
                 <span className="text-slate-500 text-[11px] whitespace-nowrap">
                   {new Date(log.timestamp).toLocaleTimeString()}
                 </span>
                 
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${getLevelBadgeClass(log.level)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getLevelBadgeClass(log.level)}`}>
                   {log.level}
                 </span>
 

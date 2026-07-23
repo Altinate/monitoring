@@ -1,5 +1,6 @@
 import React from 'react';
-import type { ServiceStatus, SystemMetricPoint } from '../types/monitoring';
+import type { ServiceStatus, SystemMetricPoint, TabType } from '../types/monitoring';
+import { TOOLTIP_STYLE_LIGHT } from '../utils/chartTheme';
 import { 
   ResponsiveContainer, 
   AreaChart, 
@@ -27,7 +28,7 @@ import {
 interface OverviewTabProps {
   metrics: SystemMetricPoint[];
   services: ServiceStatus[];
-  onNavigateTab: (tab: any) => void;
+  onNavigateTab: (tab: TabType) => void;
 }
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({
@@ -88,30 +89,33 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   ];
 
   return (
-    <div className="space-y-12 lg:space-y-16">
+    <div className="flex flex-col gap-3 lg:gap-4">
       
       {/* Top Welcome Hero Banner & Stats Grid */}
-      <div className="glass-card p-8 lg:p-12 border border-white/90 bg-gradient-to-r from-white/95 via-purple-50/40 to-emerald-50/40 rounded-[32px]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 mb-12">
-          <div>
-            <div className="flex items-center gap-3.5 mb-4">
-              <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-100/90 text-emerald-700 border border-emerald-200/80 shadow-xs">
+      <div className="glass-card p-3 lg:p-4 border border-white/90 bg-gradient-to-r from-white/95 via-purple-50/40 to-emerald-50/40 flex flex-col gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <span className="sys-badge-operational bg-emerald-100/90 text-emerald-700 border border-emerald-200/80">
                 Live Monitoring Active
               </span>
               <span className="text-xs text-slate-400 font-mono">Scrape Interval: 15s</span>
             </div>
-            <h2 className="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              System Health &amp; Infrastructure Matrix
-            </h2>
-            <p className="text-sm text-slate-500 mt-3 leading-relaxed max-w-3xl">
-              Real-time telemetric aggregation and service health matrix powered by Prometheus, Grafana, Loki &amp; Uptime Kuma
-            </p>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                System Health &amp; Infrastructure Matrix
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed max-w-3xl">
+                Real-time telemetric aggregation and service health matrix powered by Prometheus, Grafana, Loki &amp; Uptime Kuma
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4 self-start lg:self-auto">
+          <div className="flex items-center gap-6 self-start lg:self-auto">
             <button 
               onClick={() => onNavigateTab('setup')}
-              className="px-7 py-3.5 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xl shadow-slate-900/10 transition-all active:scale-95 focus:ring-2 focus:ring-slate-900 focus:outline-none"
+              className="rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/10 transition-all active:scale-95 focus:ring-2 focus:ring-slate-900 focus:outline-none"
+              style={{ padding: '0.85rem 1.75rem' }}
             >
               Docker Stack Docs
             </button>
@@ -119,55 +123,53 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* Stats Grid with Generous Spacing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {statCards.map((stat, i) => (
             <div 
               key={i} 
-              className={`p-7 lg:p-8 rounded-2xl border ${stat.border} ${stat.bg} backdrop-blur-md transition-all hover:scale-[1.02] flex flex-col justify-between`}
+              className={`sys-card-outer border ${stat.border} ${stat.bg} backdrop-blur-md transition-all hover:scale-[1.02] flex flex-col justify-between gap-3`}
             >
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{stat.title}</span>
-                <div className="p-3.5 rounded-2xl bg-white/90 shadow-xs">
+                <div className="p-2.5 rounded-xl bg-white/90 shadow-xs">
                   {stat.icon}
                 </div>
               </div>
-              <div className="mt-4 mb-2 flex items-baseline gap-3">
+              <div className="flex items-baseline gap-2">
                 <span className="text-3xl lg:text-4xl font-black text-slate-900 font-mono tracking-tight">{stat.value}</span>
-                <span className={`text-xs font-bold flex items-center px-2 py-0.5 rounded-md ${stat.isPositive ? 'text-emerald-700 bg-emerald-100/60' : 'text-rose-700 bg-rose-100/60'}`}>
-                  {stat.isPositive ? <ArrowUpRight className="w-4 h-4 mr-0.5" /> : <ArrowDownRight className="w-4 h-4 mr-0.5" />}
+                <span className={`text-xs font-bold flex items-center gap-1 px-2 py-1 rounded-md ${stat.isPositive ? 'text-emerald-700 bg-emerald-100/60' : 'text-rose-700 bg-rose-100/60'}`}>
+                  {stat.isPositive ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
                   {stat.change}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium mt-1">{stat.subtext}</p>
+              <p className="text-xs text-slate-500 font-medium">{stat.subtext}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Main Resource & Traffic Analytics Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-stretch">
-        
-        {/* CPU & Memory Chart */}
-        <div className="lg:col-span-2 glass-card p-8 lg:p-12 flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
-            <div>
-              <h3 className="text-2xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
+      {/* Main Charts & Network Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-4">
+        <div className="lg:col-span-2 sys-card-outer flex flex-col justify-between gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
                 <Activity className="w-6 h-6 text-purple-600" />
                 Resource Consumption History
               </h3>
-              <p className="text-xs text-slate-500 mt-1.5">Live CPU load &amp; RAM utilization metrics stream</p>
+              <p className="text-xs text-slate-500">Live CPU load &amp; RAM utilization metrics stream</p>
             </div>
-            <div className="flex items-center gap-5 text-xs font-bold">
-              <span className="flex items-center gap-2 text-purple-700 bg-purple-50 px-4 py-2 rounded-full border border-purple-100 shadow-xs">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> CPU %
-              </span>
-              <span className="flex items-center gap-2 text-emerald-700 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100 shadow-xs">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Memory %
-              </span>
-            </div>
+             <div className="flex items-center gap-3 text-xs">
+               <span className="sys-badge-operational text-purple-700 bg-purple-50 border border-purple-100 shadow-xs">
+                 <span className="w-2 h-2 rounded-full bg-purple-500"></span> CPU %
+               </span>
+               <span className="sys-badge-operational text-emerald-700 bg-emerald-50 border border-emerald-100 shadow-xs">
+                 <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Memory %
+               </span>
+             </div>
           </div>
 
-          <div className="h-80 lg:h-[420px] w-full">
+          <div className="h-64 lg:h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={metrics} margin={{ top: 15, right: 15, left: -15, bottom: 0 }}>
                 <defs>
@@ -183,16 +185,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                 <XAxis dataKey="time" stroke="#94A3B8" fontSize={12} tickLine={false} />
                 <YAxis stroke="#94A3B8" fontSize={12} tickLine={false} domain={[0, 100]} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)', 
-                    borderRadius: '18px',
-                    borderColor: '#E2E8F0',
-                    boxShadow: '0 25px 50px -10px rgba(0,0,0,0.12)',
-                    fontSize: '13px',
-                    padding: '16px 20px'
-                  }} 
-                />
+                <Tooltip contentStyle={TOOLTIP_STYLE_LIGHT} />
                 <Area type="monotone" dataKey="cpu" name="CPU Load (%)" stroke="#8B5CF6" strokeWidth={3} fillOpacity={1} fill="url(#colorCpu)" />
                 <Area type="monotone" dataKey="memory" name="Memory (%)" stroke="#10B981" strokeWidth={3} fillOpacity={1} fill="url(#colorMem)" />
               </AreaChart>
@@ -201,73 +194,73 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* Network & IO Activity Card */}
-        <div className="glass-card p-8 lg:p-12 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
+        <div className="sys-card-outer flex flex-col justify-between gap-5">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
                 <Radio className="w-6 h-6 text-rose-500" />
                 Network Throughput
               </h3>
-              <span className="text-xs text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-1.5 rounded-full font-bold">
+              <span className="sys-badge-operational text-rose-600 bg-rose-50 border border-rose-200">
                 Live Stream
               </span>
             </div>
 
-            <div className="space-y-5">
-              <div className="p-5 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-4">
+            <div className="flex flex-col gap-3">
+              <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-6">
                   <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                     RX
                   </div>
-                  <div>
+                  <div className="flex flex-col gap-1">
                     <div className="text-xs text-slate-500 font-medium">Inbound Traffic</div>
-                    <div className="text-lg font-bold font-mono text-slate-900 mt-1">{currentMetric.networkRx.toFixed(2)} MB/s</div>
+                    <div className="text-lg font-bold font-mono text-slate-900">{currentMetric.networkRx.toFixed(2)} MB/s</div>
                   </div>
                 </div>
-                <span className="text-xs font-mono text-indigo-600 bg-indigo-50 border border-indigo-100 px-3.5 py-1.5 rounded-xl font-bold">
+                <span className="sys-badge-operational font-mono text-indigo-600 bg-indigo-50 border border-indigo-100">
                   eth0
                 </span>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-6">
                   <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                     TX
                   </div>
-                  <div>
+                  <div className="flex flex-col gap-1">
                     <div className="text-xs text-slate-500 font-medium">Outbound Traffic</div>
-                    <div className="text-lg font-bold font-mono text-slate-900 mt-1">{currentMetric.networkTx.toFixed(2)} MB/s</div>
+                    <div className="text-lg font-bold font-mono text-slate-900">{currentMetric.networkTx.toFixed(2)} MB/s</div>
                   </div>
                 </div>
-                <span className="text-xs font-mono text-rose-600 bg-rose-50 border border-rose-100 px-3.5 py-1.5 rounded-xl font-bold">
+                <span className="sys-badge-operational font-mono text-rose-600 bg-rose-50 border border-rose-100">
                   eth0
                 </span>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-6">
                   <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                     DISK
                   </div>
-                  <div>
+                  <div className="flex flex-col gap-1">
                     <div className="text-xs text-slate-500 font-medium">Disk Read / Write</div>
-                    <div className="text-lg font-bold font-mono text-slate-900 mt-1">{currentMetric.diskIO.toFixed(1)} MB/s</div>
+                    <div className="text-lg font-bold font-mono text-slate-900">{currentMetric.diskIO.toFixed(1)} MB/s</div>
                   </div>
                 </div>
-                <span className="text-xs font-mono text-amber-600 bg-amber-50 border border-amber-100 px-3.5 py-1.5 rounded-xl font-bold">
+                <span className="sys-badge-operational font-mono text-amber-600 bg-amber-50 border border-amber-100">
                   nvme0n1
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span className="flex items-center gap-2 font-medium">
               <Clock className="w-4 h-4 text-slate-400" /> Updated 2s ago
             </span>
             <button 
               onClick={() => onNavigateTab('prometheus')}
-              className="text-purple-600 hover:text-purple-700 font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg px-2 py-1"
+              className="text-purple-600 hover:text-purple-700 font-bold flex items-center gap-2 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg px-2 py-1"
             >
               Prometheus Metrics <ArrowUpRight className="w-4 h-4" />
             </button>
@@ -275,55 +268,56 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
       </div>
 
-      {/* Services Matrix Grid */}
-      <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
-          <div>
-            <h3 className="text-2xl lg:text-3xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
+      {/* Micro-Services Architecture Quick Access */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex flex-col gap-2">
+            <h3 className="text-xl lg:text-2xl font-extrabold text-slate-900 flex items-center gap-3 tracking-tight">
               <Server className="w-7 h-7 text-indigo-600" />
               Core Infrastructure Stack
             </h3>
-            <p className="text-xs text-slate-500 mt-1.5">Monitored containers and active microservice endpoints</p>
+            <p className="text-xs text-slate-500">Monitored containers and active microservice endpoints</p>
           </div>
 
-          <span className="text-xs font-bold text-slate-700 bg-white px-5 py-2.5 rounded-full border border-slate-200/80 shadow-xs self-start sm:self-auto">
+          <span className="sys-badge-operational text-slate-700 bg-white border border-slate-200/80 shadow-xs self-start sm:self-auto">
             4 / 4 Services Healthy
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
           {services.map((service) => (
             <div 
               key={service.id} 
-              className="glass-card p-8 lg:p-9 flex flex-col justify-between hover:border-purple-200/90 transition-all group"
+              className="sys-card-outer flex flex-col justify-between hover:border-purple-200/90 transition-all group gap-5"
             >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className={`px-4 py-2 rounded-xl text-xs font-bold ${service.badgeClass}`}>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  {/* badge-* class owns the padding — no extra px/py here */}
+                  <span className={`${service.badgeClass}`}>
                     {service.name}
                   </span>
-                  <div className="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3.5 py-1 rounded-full text-[11px] font-bold border border-emerald-200">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 pulse-emerald"></span>
+                  <div className="sys-badge-operational bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-emerald"></span>
                     <span>ONLINE</span>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 mb-8 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {service.description}
                 </p>
               </div>
 
-              <div>
-                <div className="py-4 px-5 rounded-2xl bg-slate-50/90 border border-slate-100 mb-6 text-xs space-y-2.5 font-mono">
-                  <div className="flex justify-between text-slate-500">
+              <div className="flex flex-col gap-4">
+                <div className="sys-spec-box">
+                  <div className="flex justify-between items-center text-slate-500">
                     <span>Port:</span>
-                    <span className="text-slate-900 font-bold">:{service.port}</span>
+                    <span className="text-slate-900 font-bold">{service.port}</span>
                   </div>
-                  <div className="flex justify-between text-slate-500">
+                  <div className="flex justify-between items-center text-slate-500">
                     <span>Version:</span>
                     <span className="text-slate-800">{service.version}</span>
                   </div>
-                  <div className="flex justify-between text-slate-500">
+                  <div className="flex justify-between items-center text-slate-500">
                     <span>Uptime:</span>
                     <span className="text-slate-800">{service.uptime}</span>
                   </div>
@@ -332,7 +326,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => onNavigateTab(service.id === 'node-exporter' ? 'prometheus' : service.id)}
-                    className="flex-1 py-3.5 px-4 rounded-2xl bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold text-xs transition-all flex items-center justify-center gap-2 active:scale-95 focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                    className="sys-btn-secondary flex-1 bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold active:scale-95 focus:ring-2 focus:ring-purple-500 focus:outline-none flex items-center justify-center gap-2"
                   >
                     View Details
                   </button>
@@ -341,7 +335,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     href={service.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                    className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-all focus:ring-2 focus:ring-purple-500 focus:outline-none"
                     title={`Open ${service.name} in tab`}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -354,51 +348,51 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       </div>
 
       {/* Active Alerts & Incident Feed */}
-      <div className="glass-card p-8 lg:p-12">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+      <div className="sys-card-outer flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="p-3.5 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 shadow-xs">
-              <AlertTriangle className="w-6 h-6" />
+            <div className="p-3 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 shadow-xs">
+              <AlertTriangle className="w-5 h-5" />
             </div>
-            <div>
+            <div className="flex flex-col gap-2">
               <h3 className="text-2xl font-bold text-slate-900 tracking-tight">Alertmanager &amp; Kuma Incident Feed</h3>
-              <p className="text-xs text-slate-500 mt-1">Active alerts, thresholds, and synthetic check statuses</p>
+              <p className="text-xs text-slate-500">Active alerts, thresholds, and synthetic check statuses</p>
             </div>
           </div>
-          <span className="text-xs font-bold px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
-            0 Critical • 1 Info
+          <span className="sys-badge-operational bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5" /> All Systems Operational
           </span>
         </div>
 
-        <div className="space-y-5">
-          <div className="p-6 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-3">
+          <div className="sys-feed-row bg-slate-50/90 border border-slate-200/80">
+            <div className="flex items-center gap-6">
               <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
-              <div>
+              <div className="flex flex-col gap-2">
                 <div className="text-xs font-bold text-slate-900">Prometheus Target Health Scrape</div>
-                <div className="text-xs text-slate-500 font-mono mt-1">job="node-exporter", instance="localhost:9100" • 200 OK</div>
+                <div className="text-xs text-slate-500 font-mono">job="node-exporter", instance="localhost:9100" • 200 OK</div>
               </div>
             </div>
             <span className="text-xs font-mono text-slate-400">Just now</span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-purple-50/60 border border-purple-100 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="sys-feed-row bg-purple-50/60 border border-purple-100">
+            <div className="flex items-center gap-6">
               <CheckCircle2 className="w-6 h-6 text-purple-500 shrink-0" />
-              <div>
+              <div className="flex flex-col gap-2">
                 <div className="text-xs font-bold text-purple-900">Grafana Datasource Automatic Sync</div>
-                <div className="text-xs text-purple-700 font-mono mt-1">Prometheus (default) &amp; Loki datasources provisioned</div>
+                <div className="text-xs text-purple-700 font-mono">Prometheus (default) &amp; Loki datasources provisioned</div>
               </div>
             </div>
             <span className="text-xs font-mono text-purple-400">1 min ago</span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="sys-feed-row bg-slate-50/90 border border-slate-200/80">
+            <div className="flex items-center gap-6">
               <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
-              <div>
+              <div className="flex flex-col gap-2">
                 <div className="text-xs font-bold text-slate-900">Uptime Kuma Health Check</div>
-                <div className="text-xs text-slate-500 font-mono mt-1">All HTTP monitors returning HTTP 200 in &lt; 20ms</div>
+                <div className="text-xs text-slate-500 font-mono">All HTTP monitors returning HTTP 200 in &lt; 20ms</div>
               </div>
             </div>
             <span className="text-xs font-mono text-slate-400">3 mins ago</span>
