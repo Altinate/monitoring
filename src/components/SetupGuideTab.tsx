@@ -45,7 +45,7 @@ export const SetupGuideTab: React.FC = () => {
 
   const portMappings = [
     { name: 'Unified Luxury Dashboard Web UI', port: '5173', url: 'http://localhost:5173', badge: 'Vite / React' },
-    { name: 'Grafana Dashboards', port: '3005', url: 'http://localhost:3005', badge: 'admin / ***REMOVED***' },
+    { name: 'Grafana Dashboards', port: '3005', url: 'http://localhost:3005', badge: 'Env Configured' },
     { name: 'Prometheus Metrics Engine', port: '9090', url: 'http://localhost:9090', badge: 'Time-Series DB' },
     { name: 'Loki Log Aggregator', port: '3100', url: 'http://localhost:3100', badge: 'Log Storage' },
     { name: 'Promtail Log Collector', port: '9080', url: 'http://localhost:9080', badge: 'Syslog / Containers' },

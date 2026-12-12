@@ -60,9 +60,9 @@ export const GrafanaTab: React.FC = () => {
             <Key className="w-5 h-5" />
           </div>
           <div className="flex flex-col gap-1">
-            <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">Default Grafana Login Credentials</div>
+            <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">Grafana Authentication</div>
             <div className="text-sm font-mono text-slate-300">
-              Username: <span className="text-white font-bold">admin</span> | Password: <span className="text-white font-bold">***REMOVED***</span>
+              Configured via <span className="text-amber-400 font-bold">$GRAFANA_ADMIN_USER</span> and <span className="text-amber-400 font-bold">$GRAFANA_ADMIN_PASSWORD</span> in environment
             </div>
           </div>
         </div>
